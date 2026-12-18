@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import {
@@ -8,9 +8,35 @@ import {
   FileDown,
   Mail,
   MapPin,
+  RotateCcw,
 } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/Icons";
+import { SpotlightCard } from "@/components/SpotlightCard";
 import { portfolioData } from "@/data/portfolio";
+
+interface TerminalEntry {
+  id: number;
+  command: string;
+  output: string;
+  tone?: "accent" | "default";
+}
+
+const INITIAL_ENTRIES: TerminalEntry[] = [
+  {
+    id: 1,
+    command: "whoami",
+    output: "jay_modi · QA Tester · Software Support Engineer",
+    tone: "default",
+  },
+  {
+    id: 2,
+    command: "status",
+    output: "Open to QA & Support roles · Gujarat, India",
+    tone: "accent",
+  },
+];
+
+const QUICK_COMMANDS = ["whoami", "skills", "qa-flow", "contact", "help"];
 
 export function Hero() {
   const { personal, social, brand } = portfolioData;
@@ -19,6 +45,10 @@ export function Hero() {
   const [wordIndex, setWordIndex] = useState(0);
   const [charIndex, setCharIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const [entries, setEntries] = useState<TerminalEntry[]>(INITIAL_ENTRIES);
+  const [cmdInput, setCmdInput] = useState("");
+  const terminalScrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const currentWord = words[wordIndex] ?? "";
@@ -46,18 +76,75 @@ export function Hero() {
     return () => clearTimeout(timer);
   }, [charIndex, isDeleting, wordIndex, words]);
 
+  useEffect(() => {
+    const el = terminalScrollRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [entries]);
+
+  const executeCommand = (rawCommand: string) => {
+    const normalized = rawCommand.trim().toLowerCase();
+    if (!normalized) return;
+
+    if (normalized === "clear") {
+      setEntries([]);
+      setCmdInput("");
+      return;
+    }
+
+    let output = "";
+    let tone: "accent" | "default" = "default";
+
+    switch (normalized) {
+      case "whoami":
+        output = `${personal.name} · ${personal.role} (${personal.location})`;
+        break;
+      case "status":
+        output = `${personal.availability} — ready for manual QA & support teams`;
+        tone = "accent";
+        break;
+      case "skills":
+        output =
+          "Manual Testing, Test Cases, Bug Reporting, Regression, SDLC/STLC, SQL, React.js, REST APIs";
+        break;
+      case "qa-flow":
+        output =
+          "1. Reproduce reliably -> 2. Isolate SQL/API logs -> 3. Document clear steps -> 4. Verify fix";
+        tone = "accent";
+        break;
+      case "contact":
+        output = `Email: ${personal.email} | GitHub: github.com/jaymodi993`;
+        tone = "accent";
+        break;
+      case "help":
+        output =
+          "Commands: whoami, status, skills, qa-flow, contact, clear";
+        break;
+      default:
+        output = `zsh: command not found: ${normalized} (try 'help')`;
+        break;
+    }
+
+    setEntries((prev) => [
+      ...prev,
+      { id: Date.now() + Math.random(), command: normalized, output, tone },
+    ]);
+    setCmdInput("");
+  };
+
+  const handleTerminalSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    executeCommand(cmdInput);
+  };
+
   const displayedPhrase = (words[wordIndex] ?? "").slice(0, charIndex);
 
   return (
     <section
       id="top"
-      className="relative overflow-hidden border-b border-slate-900 py-16 sm:py-24 lg:py-28"
+      className="relative overflow-hidden border-b border-slate-900/80 py-16 sm:py-24 lg:py-28"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-3xl"
-      />
-
       <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -65,7 +152,7 @@ export function Hero() {
           transition={{ duration: 0.5 }}
           className="lg:col-span-7"
         >
-          <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-300">
+          <div className="mb-6 inline-flex flex-wrap items-center gap-2.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-300 backdrop-blur-sm">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
@@ -73,7 +160,10 @@ export function Hero() {
             <span>{personal.availability}</span>
             <span className="text-slate-600">·</span>
             <span className="inline-flex items-center gap-1 text-slate-300">
-              <MapPin className="h-3 w-3 text-emerald-400" aria-hidden="true" />
+              <MapPin
+                className="h-3 w-3 text-emerald-400"
+                aria-hidden="true"
+              />
               {personal.location}
             </span>
           </div>
@@ -82,7 +172,7 @@ export function Hero() {
             {personal.greeting}
           </p>
 
-          <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-slate-100 sm:text-6xl lg:text-7xl">
+          <h1 className="mt-2 bg-gradient-to-br from-slate-50 via-slate-100 to-slate-400 bg-clip-text text-4xl font-extrabold tracking-tight text-transparent sm:text-6xl lg:text-7xl">
             {personal.name}
           </h1>
 
@@ -108,17 +198,20 @@ export function Hero() {
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a
               href="#projects"
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 transition-all hover:-translate-y-0.5 hover:bg-emerald-400"
+              className="group inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 transition-all hover:-translate-y-0.5 hover:bg-emerald-400 hover:shadow-emerald-400/30"
             >
               <span>View Projects</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight
+                className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </a>
 
             <a
               href={personal.resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/80 px-6 py-3.5 text-sm font-semibold text-slate-100 transition-all hover:-translate-y-0.5 hover:border-emerald-500/50 hover:text-emerald-400"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/80 px-6 py-3.5 text-sm font-semibold text-slate-100 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-emerald-500/50 hover:text-emerald-400"
             >
               <FileDown className="h-4 w-4" aria-hidden="true" />
               <span>Download Resume</span>
@@ -135,7 +228,7 @@ export function Hero() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub profile"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-800 bg-slate-900/70 text-slate-400 transition-all hover:-translate-y-0.5 hover:border-emerald-500/50 hover:text-emerald-400"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-800 bg-slate-900/70 text-slate-400 transition-all hover:-translate-y-0.5 hover:border-emerald-500/50 hover:text-emerald-400 hover:shadow-[0_0_16px_rgba(16,185,129,0.2)]"
             >
               <GitHubIcon className="h-4 w-4" />
             </a>
@@ -144,14 +237,14 @@ export function Hero() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn profile"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-800 bg-slate-900/70 text-slate-400 transition-all hover:-translate-y-0.5 hover:border-emerald-500/50 hover:text-emerald-400"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-800 bg-slate-900/70 text-slate-400 transition-all hover:-translate-y-0.5 hover:border-emerald-500/50 hover:text-emerald-400 hover:shadow-[0_0_16px_rgba(16,185,129,0.2)]"
             >
               <LinkedInIcon className="h-4 w-4" />
             </a>
             <a
               href={social.email}
               aria-label="Send email to Jay Modi"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-800 bg-slate-900/70 text-slate-400 transition-all hover:-translate-y-0.5 hover:border-emerald-500/50 hover:text-emerald-400"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-800 bg-slate-900/70 text-slate-400 transition-all hover:-translate-y-0.5 hover:border-emerald-500/50 hover:text-emerald-400 hover:shadow-[0_0_16px_rgba(16,185,129,0.2)]"
             >
               <Mail className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -164,7 +257,7 @@ export function Hero() {
           transition={{ duration: 0.55, delay: 0.1 }}
           className="lg:col-span-5"
         >
-          <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/90 shadow-2xl shadow-black/50 transition-transform duration-300 hover:-translate-y-1">
+          <SpotlightCard className="shadow-2xl shadow-black/60 backdrop-blur-md">
             <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
               <div className="flex items-center gap-2">
                 <span className="h-3 w-3 rounded-full bg-rose-500/80" />
@@ -174,45 +267,99 @@ export function Hero() {
               <span className="font-mono text-xs text-slate-400">
                 {brand.handle}
               </span>
+              <button
+                type="button"
+                onClick={() => setEntries(INITIAL_ENTRIES)}
+                aria-label="Reset interactive terminal"
+                title="Reset terminal"
+                className="text-slate-500 transition-colors hover:text-emerald-400"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
             </div>
 
-            <div className="relative aspect-square w-full overflow-hidden bg-slate-950">
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-950">
               <Image
                 src={personal.avatarSrc}
                 alt={personal.avatarAlt}
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 420px"
-                className="object-cover object-top"
+                className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"
+                className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent"
               />
+              <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between rounded-lg border border-slate-800/90 bg-slate-950/85 px-3 py-1.5 backdrop-blur-md">
+                <span className="font-mono text-[11px] text-slate-300">
+                  Interactive Terminal
+                </span>
+                <span className="font-mono text-[11px] text-emerald-400">
+                  click or type below
+                </span>
+              </div>
             </div>
 
-            <div className="space-y-1.5 border-t border-slate-800 bg-slate-950/80 p-4 font-mono text-xs leading-relaxed text-slate-400">
-              <p>
-                <span className="font-semibold text-emerald-400">$</span>{" "}
-                whoami
-              </p>
-              <p className="text-slate-200">
-                jay_modi · QA tester · support engineer
-              </p>
-              <p>
-                <span className="font-semibold text-emerald-400">$</span> cat
-                location.txt
-              </p>
-              <p className="text-slate-300">{personal.location}</p>
-              <p>
-                <span className="font-semibold text-emerald-400">$</span>{" "}
-                status
-              </p>
-              <p className="text-emerald-400">
-                {personal.availability.toLowerCase()}
-              </p>
+            <div className="border-t border-slate-800 bg-slate-950/90 p-4 font-mono text-xs">
+              <div className="mb-3 flex flex-wrap gap-1.5">
+                {QUICK_COMMANDS.map((cmd) => (
+                  <button
+                    key={cmd}
+                    type="button"
+                    onClick={() => executeCommand(cmd)}
+                    className="rounded-md border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300 transition-colors hover:border-emerald-500/50 hover:bg-emerald-500/10 hover:text-emerald-300"
+                  >
+                    ${" "}
+                    {cmd}
+                  </button>
+                ))}
+              </div>
+
+              <div
+                ref={terminalScrollRef}
+                className="max-h-32 space-y-2 overflow-y-auto pr-1 leading-relaxed"
+              >
+                {entries.map((entry) => (
+                  <div key={entry.id}>
+                    <p className="text-slate-400">
+                      <span className="font-semibold text-emerald-400">$</span>{" "}
+                      {entry.command}
+                    </p>
+                    <p
+                      className={
+                        entry.tone === "accent"
+                          ? "text-emerald-300"
+                          : "text-slate-200"
+                      }
+                    >
+                      {entry.output}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <form
+                onSubmit={handleTerminalSubmit}
+                className="mt-2.5 flex items-center gap-2 border-t border-slate-800/80 pt-2.5"
+              >
+                <label htmlFor="hero-terminal-input" className="sr-only">
+                  Terminal command input
+                </label>
+                <span className="font-semibold text-emerald-400">$</span>
+                <input
+                  id="hero-terminal-input"
+                  type="text"
+                  value={cmdInput}
+                  onChange={(e) => setCmdInput(e.target.value)}
+                  placeholder="type 'help', 'skills', 'qa-flow'..."
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="w-full bg-transparent text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none"
+                />
+              </form>
             </div>
-          </div>
+          </SpotlightCard>
         </motion.div>
       </div>
     </section>

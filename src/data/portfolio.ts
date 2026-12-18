@@ -4,13 +4,23 @@ export interface NavItem {
 }
 
 export interface StatItem {
-  value: string;
+  numericValue: number;
+  suffix?: string;
   label: string;
+}
+
+export interface WorkflowStepItem {
+  id: string;
+  step: string;
+  title: string;
+  summary: string;
+  checklist: string[];
 }
 
 export interface SkillItem {
   name: string;
   tag: string;
+  detail: string;
 }
 
 export type SkillIconKey = "bug" | "headphones" | "code" | "sparkles";
@@ -23,11 +33,16 @@ export interface SkillCategory {
   skills: SkillItem[];
 }
 
+export type ProjectCategory = "All" | "QA & Systems" | "Frontend" | "Full-Stack";
+
 export interface ProjectItem {
   id: string;
   number: string;
+  category: Exclude<ProjectCategory, "All">;
   title: string;
   description: string;
+  roleSummary: string;
+  highlights: string[];
   image: string;
   imageAlt: string;
   techStack: string[];
@@ -40,6 +55,7 @@ export interface ProjectItem {
 export interface ExperienceItem {
   id: string;
   period: string;
+  isCurrent?: boolean;
   role: string;
   company: string;
   location: string;
@@ -93,6 +109,8 @@ export interface PortfolioData {
     title: string;
     paragraphs: string[];
     stats: StatItem[];
+    workflowTitle: string;
+    workflowSteps: WorkflowStepItem[];
   };
   projects: {
     eyebrow: string;
@@ -116,6 +134,7 @@ export interface PortfolioData {
     eyebrow: string;
     title: string;
     subtitle: string;
+    subjectPresets: string[];
     directLinks: ContactLinkItem[];
   };
   footer: {
@@ -191,16 +210,55 @@ export const portfolioData: PortfolioData = {
     ],
     stats: [
       {
-        value: "3",
+        numericValue: 3,
         label: "Roles across support, QA training & web dev",
       },
       {
-        value: "3",
+        numericValue: 3,
         label: "Projects built & showcased",
       },
       {
-        value: "2025",
+        numericValue: 2025,
         label: "B.E. Computer Engineering graduate",
+      },
+    ],
+    workflowTitle: "How I Approach Quality & Support",
+    workflowSteps: [
+      {
+        id: "reproduce",
+        step: "01",
+        title: "Understand & Reproduce",
+        summary:
+          "Listen closely to client feedback, isolate environment conditions, and reproduce issues reliably with exact steps.",
+        checklist: [
+          "Gather user steps, expected vs. actual behavior",
+          "Validate inputs, database state, and API responses",
+          "Confirm repeatability before escalating",
+        ],
+      },
+      {
+        id: "document",
+        step: "02",
+        title: "Translate & Document",
+        summary:
+          "Turn ambiguous client requests or defect symptoms into structured tickets and test cases engineers can act on immediately.",
+        checklist: [
+          "Write clear reproduction steps & severity notes",
+          "Map client requirements into actionable engineering tasks",
+          "Maintain crisp test scenarios covering edge cases",
+        ],
+      },
+      {
+        id: "verify",
+        step: "03",
+        title: "Verify & Protect",
+        summary:
+          "Execute targeted functional, smoke, and regression checks so fixes stay solid and no new issues slip into release.",
+        checklist: [
+          "Run smoke & sanity checks on updated builds",
+          "Verify edge cases alongside regression paths",
+          "Confirm resolution cleanly with stakeholders",
+        ],
       },
     ],
   },
@@ -208,14 +266,21 @@ export const portfolioData: PortfolioData = {
     eyebrow: "02 / selected work",
     title: "Featured Projects",
     subtitle:
-      "Applications and builds that shaped how I understand software architecture, data workflows, and user-facing quality.",
+      "Applications and builds that shaped how I understand software architecture, data workflows, and user-facing quality. Select any card to inspect details.",
     items: [
       {
         id: "hospital-erp",
         number: "01",
+        category: "QA & Systems",
         title: "Hospital ERP System",
         description:
           "A hospital management system covering day-to-day hospital operations, patient workflows, and structured records—the project that got me hooked on how software really works end-to-end.",
+        roleSummary: "Database & End-to-End ERP Workflow Design",
+        highlights: [
+          "Designed core day-to-day hospital operational flows across patient records and management modules.",
+          "Worked closely with relational database schemas to keep data consistent across operations.",
+          "Sparked deep interest in tracing how UI actions map to backend records and edge-case validation.",
+        ],
         image: "/images/projects/hospital-erp.svg",
         imageAlt: "Hospital ERP System dashboard preview",
         techStack: ["ERP", "SQL", "Database", "Web App"],
@@ -225,9 +290,16 @@ export const portfolioData: PortfolioData = {
       {
         id: "hotel-guest-management",
         number: "02",
+        category: "Frontend",
         title: "Hotel Guest Management",
         description:
           "Built during my internship at Augmetic Infinite LLP with React.js: handles guest check-in and check-out, booking updates, and daily hotel operations in a clean, responsive UI.",
+        roleSummary: "Web Developer Intern · Augmetic Infinite LLP",
+        highlights: [
+          "Built interactive React.js views for guest check-in, check-out, and booking modifications.",
+          "Structured responsive layouts across desktop and mobile screen sizes with clean HTML/CSS.",
+          "Tested form transitions and booking state updates manually to ensure smooth staff workflows.",
+        ],
         image: "/images/projects/hotel-management.svg",
         imageAlt: "Hotel Guest Management React interface preview",
         techStack: ["React.js", "JavaScript", "HTML/CSS", "Responsive UI"],
@@ -237,9 +309,16 @@ export const portfolioData: PortfolioData = {
       {
         id: "portfolio-nextjs",
         number: "03",
+        category: "Full-Stack",
         title: "Developer & QA Portfolio",
         description:
-          "Modern dark-mode portfolio rebuilt with Next.js App Router, React, TypeScript, Tailwind CSS, Framer Motion animations, and a Resend Server Action contact pipeline.",
+          "Modern dark-mode portfolio rebuilt with Next.js App Router, React, TypeScript, Tailwind CSS, Framer Motion animations, interactive terminal, and a Resend Server Action contact pipeline.",
+        roleSummary: "Next.js App Router · TypeScript · Server Actions",
+        highlights: [
+          "Engineered modular TypeScript components driven by a single centralized data model.",
+          "Added interactive terminal commands, spotlight cards, filterable sections, and project inspection modal.",
+          "Integrated a validated Resend Server Action with toast notifications and responsive dark-mode UX.",
+        ],
         image: "/images/projects/portfolio-v2.svg",
         imageAlt: "Jay Modi Next.js portfolio preview",
         techStack: ["Next.js", "TypeScript", "Tailwind CSS", "Resend"],
@@ -252,7 +331,7 @@ export const portfolioData: PortfolioData = {
     eyebrow: "03 / toolkit",
     title: "Skills & Technologies",
     subtitle:
-      "My core QA & software support strengths paired with practical web, database, and modern TypeScript fundamentals.",
+      "Click any skill pill to inspect how I apply it across testing, client support, and software troubleshooting.",
     categories: [
       {
         id: "qa-testing",
@@ -261,13 +340,48 @@ export const portfolioData: PortfolioData = {
           "Structured verification across the testing lifecycle to catch defects before release.",
         icon: "bug",
         skills: [
-          { name: "Manual Testing", tag: "core" },
-          { name: "Test Case Design", tag: "core" },
-          { name: "Bug Reporting", tag: "core" },
-          { name: "Regression Testing", tag: "core" },
-          { name: "Functional Testing", tag: "core" },
-          { name: "Smoke & Sanity Testing", tag: "core" },
-          { name: "SDLC / STLC", tag: "core" },
+          {
+            name: "Manual Testing",
+            tag: "core",
+            detail:
+              "Exploratory and scripted testing to uncover functional, UI, and usability defects from an end-user perspective.",
+          },
+          {
+            name: "Test Case Design",
+            tag: "core",
+            detail:
+              "Writing clear, traceable positive, negative, and boundary test cases aligned with user requirements.",
+          },
+          {
+            name: "Bug Reporting",
+            tag: "core",
+            detail:
+              "Authoring concise defect tickets with environment details, reproduction steps, and expected vs. actual outcomes.",
+          },
+          {
+            name: "Regression Testing",
+            tag: "core",
+            detail:
+              "Re-verifying existing critical workflows after fixes or enhancements so nothing breaks unexpectedly.",
+          },
+          {
+            name: "Functional Testing",
+            tag: "core",
+            detail:
+              "Validating business logic, forms, permissions, and integrations against functional specifications.",
+          },
+          {
+            name: "Smoke & Sanity Testing",
+            tag: "core",
+            detail:
+              "Running fast build-stability checks before deeper testing and validating targeted fixes quickly.",
+          },
+          {
+            name: "SDLC / STLC",
+            tag: "core",
+            detail:
+              "Applying structured software and testing lifecycle phases from requirement review through sign-off.",
+          },
         ],
       },
       {
@@ -277,11 +391,36 @@ export const portfolioData: PortfolioData = {
           "Partnering directly with clients and engineers to diagnose root causes quickly.",
         icon: "headphones",
         skills: [
-          { name: "Technical Support", tag: "daily" },
-          { name: "Issue Reproduction", tag: "daily" },
-          { name: "Client Guidance", tag: "daily" },
-          { name: "Requirement Analysis", tag: "daily" },
-          { name: "Quality Verification", tag: "daily" },
+          {
+            name: "Technical Support",
+            tag: "daily",
+            detail:
+              "Assisting clients directly with troubleshooting, onboarding clarity, and timely issue resolution.",
+          },
+          {
+            name: "Issue Reproduction",
+            tag: "daily",
+            detail:
+              "Recreating reported client bugs reliably so engineering teams can diagnose and fix root causes faster.",
+          },
+          {
+            name: "Client Guidance",
+            tag: "daily",
+            detail:
+              "Explaining product behavior clearly to non-technical stakeholders and guiding smooth daily usage.",
+          },
+          {
+            name: "Requirement Analysis",
+            tag: "daily",
+            detail:
+              "Translating client requests and pain points into crisp, unambiguous tasks for developers.",
+          },
+          {
+            name: "Quality Verification",
+            tag: "daily",
+            detail:
+              "Double-checking resolved client tickets in realistic scenarios before confirming completion.",
+          },
         ],
       },
       {
@@ -291,12 +430,42 @@ export const portfolioData: PortfolioData = {
           "Hands-on application development basics that help me debug across stack layers.",
         icon: "code",
         skills: [
-          { name: "SQL", tag: "daily" },
-          { name: "React.js", tag: "basics" },
-          { name: "JavaScript", tag: "basics" },
-          { name: "ASP.NET Core", tag: "basics" },
-          { name: "REST APIs", tag: "basics" },
-          { name: "HTML / CSS", tag: "basics" },
+          {
+            name: "SQL",
+            tag: "daily",
+            detail:
+              "Querying relational tables to verify backend state, investigate data anomalies, and support issue triage.",
+          },
+          {
+            name: "React.js",
+            tag: "basics",
+            detail:
+              "Built interactive guest management workflows during internship; helps me inspect component state bugs.",
+          },
+          {
+            name: "JavaScript",
+            tag: "basics",
+            detail:
+              "Understanding browser events, async requests, and client-side behavior while debugging web apps.",
+          },
+          {
+            name: "ASP.NET Core",
+            tag: "basics",
+            detail:
+              "Hands-on foundation in backend controllers, routing, and server-side application structure.",
+          },
+          {
+            name: "REST APIs",
+            tag: "basics",
+            detail:
+              "Inspecting request/response payloads, status codes, and endpoint contracts during troubleshooting.",
+          },
+          {
+            name: "HTML / CSS",
+            tag: "basics",
+            detail:
+              "Spotting layout regressions, responsive breakpoints, and semantic markup issues cleanly.",
+          },
         ],
       },
       {
@@ -306,11 +475,36 @@ export const portfolioData: PortfolioData = {
           "Contemporary Node.js tooling and AI-assisted workflows for cleaner documentation.",
         icon: "sparkles",
         skills: [
-          { name: "Next.js (App Router)", tag: "modern" },
-          { name: "TypeScript", tag: "modern" },
-          { name: "Tailwind CSS", tag: "modern" },
-          { name: "Node.js", tag: "modern" },
-          { name: "AI Documentation Tools", tag: "workflow" },
+          {
+            name: "Next.js (App Router)",
+            tag: "modern",
+            detail:
+              "Powers this portfolio with Server Actions, metadata SEO, and optimized static/dynamic rendering.",
+          },
+          {
+            name: "TypeScript",
+            tag: "modern",
+            detail:
+              "Strict static typing for predictable data contracts and fewer runtime surprises.",
+          },
+          {
+            name: "Tailwind CSS",
+            tag: "modern",
+            detail:
+              "Rapid, consistent responsive design systems with clean dark-mode tokens.",
+          },
+          {
+            name: "Node.js",
+            tag: "modern",
+            detail:
+              "Modern JavaScript runtime powering build tooling, scripts, and Next.js server execution.",
+          },
+          {
+            name: "AI Documentation Tools",
+            tag: "workflow",
+            detail:
+              "Using AI responsibly to refine documentation clarity, organize test ideas, and accelerate learning.",
+          },
         ],
       },
     ],
@@ -324,6 +518,7 @@ export const portfolioData: PortfolioData = {
       {
         id: "sapphire",
         period: "Jul 2025 — Present",
+        isCurrent: true,
         role: "Software Support Engineer",
         company: "Sapphire Software Solutions",
         location: "Ahmedabad",
@@ -388,7 +583,13 @@ export const portfolioData: PortfolioData = {
     eyebrow: "05 / say hello",
     title: "Let's Work Together",
     subtitle:
-      "I'm open to QA tester, manual tester, software tester, software support, and application support roles. Send me a note and I'll reply promptly.",
+      "I'm open to QA tester, manual tester, software tester, software support, and application support roles. Pick a topic or send me a note directly.",
+    subjectPresets: [
+      "QA Tester Opportunity",
+      "Software Support Role",
+      "Project Collaboration",
+      "Quick Hello",
+    ],
     directLinks: [
       {
         label: "Email",
